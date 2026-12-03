@@ -139,7 +139,7 @@ def search(
                 "status": item.get("tradeMarkStatus"),
                 "application_number": item.get("applicationNumber"),
                 "nice_classes": item.get("niceClass", []),
-                "applicant": item.get("applicantName", []),
+                "applicant": ", ".join(item.get("applicantName") or []) if isinstance(item.get("applicantName"), list) else item.get("applicantName"),
                 "application_date": item.get("applicationDate"),
                 "st13": st13,
                 "source_url": (
