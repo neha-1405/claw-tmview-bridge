@@ -6,7 +6,6 @@ import requests
 from fastapi import FastAPI, Query, HTTPException
 from mangum import Mangum
 
-
 app = FastAPI(
     title="TMview Live Data Bridge",
     description="API for searching public TMview trademark data",
@@ -69,25 +68,13 @@ def search(
     q: str = Query(..., min_length=1),
     page: int = Query(1, ge=1)
 ):
-    # Payload based on the second browser Network request
+    # Payload based on the first successful browser Network request
     payload = {
         "page": str(page),
         "pageSize": "30",
         "criteria": "C",
         "basicSearch": q,
-        "fields": [
-            "ST13",
-            "applicantName",
-            "applicantName",
-            "tProtection",
-            "markImageURI",
-            "tmName",
-            "tmOffice",
-            "applicationNumber",
-            "applicationDate",
-            "tradeMarkStatus",
-            "niceClass"
-        ]
+        "newPage": True
     }
 
     headers = {
@@ -151,7 +138,7 @@ def search(
                 "application_date": item.get("applicationDate"),
                 "st13": st13,
                 "source_url": (
-                    f"https://www.tmdn.org/tmdsviewcdc/trademark/data/{st13}"
+                    f"https://www.tmdn.org/tmdsview-cdc/trademark/data/{st13}"
                     if st13 else None
                 )
             })
