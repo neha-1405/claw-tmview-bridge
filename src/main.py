@@ -4,7 +4,7 @@ from datetime import datetime, timezone
 
 import requests
 from fastapi import FastAPI, Query, HTTPException
-
+from mangum import Mangum
 
 
 app = FastAPI(
@@ -69,22 +69,24 @@ def search(
     q: str = Query(..., min_length=1),
     page: int = Query(1, ge=1)
 ):
+    # Payload based on the second browser Network request
     payload = {
         "page": str(page),
         "pageSize": "30",
         "criteria": "C",
         "basicSearch": q,
-        "newPage": True,
         "fields": [
             "ST13",
+            "applicantName",
+            "applicantName",
+            "tProtection",
             "markImageURI",
             "tmName",
             "tmOffice",
             "applicationNumber",
             "applicationDate",
             "tradeMarkStatus",
-            "niceClass",
-            "applicantName"
+            "niceClass"
         ]
     }
 
@@ -107,7 +109,6 @@ def search(
 
         content_type = response.headers.get("Content-Type", "")
 
-        # Detailed upstream error diagnostics
         if response.status_code != 200 or "json" not in content_type.lower():
             raise HTTPException(
                 status_code=502,
@@ -132,6 +133,13 @@ def search(
 
         for item in trademarks:
             st13 = item.get("ST13")
+            applicants = item.get("applicantName") or []
+
+            applicant = (
+                ", ".join(applicants)
+                if isinstance(applicants, list)
+                else applicants
+            )
 
             results.append({
                 "name": item.get("tmName"),
@@ -139,7 +147,7 @@ def search(
                 "status": item.get("tradeMarkStatus"),
                 "application_number": item.get("applicationNumber"),
                 "nice_classes": item.get("niceClass", []),
-                "applicant": ", ".join(item.get("applicantName") or []) if isinstance(item.get("applicantName"), list) else item.get("applicantName"),
+                "applicant": applicant,
                 "application_date": item.get("applicationDate"),
                 "st13": st13,
                 "source_url": (
@@ -178,6 +186,6 @@ def search(
             status_code=502,
             detail=f"TMview connection failed: {type(error).__name__}"
         )
-from mangum import Mangum
+
 
 handler = Mangum(app)
